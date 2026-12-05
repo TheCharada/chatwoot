@@ -38,11 +38,25 @@ Add regression specs for safe formatting, unsafe URI/handler removal,
 default headers and embedding. Frontend DOMPurify and custom Markdown
 renderers are unchanged.
 
+## Stage 4a: Rails 7.1 readonly attributes
+
+Enable `raise_on_assign_to_attr_readonly` so attempts to assign readonly
+attributes of persisted integration hooks fail immediately rather than silently
+changing only the in-memory value. The hook type is already initialized only
+on creation and the API update action accepts only status and settings.
+
+Explicitly retain `belongs_to_required_validates_foreign_key = true`.
+Core tables including account_users lack database foreign-key constraints.
+The Rails 7.1 optimized presence check skips unchanged non-null foreign keys,
+so enabling it without an integrity audit could allow updates to orphaned
+records. Treat that setting as a deliberate compatibility override rather
+than implicitly enabling it with a future load_defaults bump.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 record behavior | Readonly assignment, belongs-to checks, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 record behavior | Association integrity audit, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |

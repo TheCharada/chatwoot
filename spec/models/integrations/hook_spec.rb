@@ -13,6 +13,23 @@ RSpec.describe Integrations::Hook do
     it { is_expected.to belong_to(:account) }
   end
 
+  describe 'readonly attributes' do
+    let(:hook) { create(:integrations_hook, app_id: 'webhook') }
+
+    it 'rejects changes to the integration identity after creation' do
+      expect { hook.app_id = 'slack' }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect { hook.account_id = hook.account_id + 1 }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect { hook.inbox_id = 1 }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect { hook.hook_type = :inbox }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+    end
+
+    it 'continues to allow ordinary status changes' do
+      hook.update!(status: :disabled)
+
+      expect(hook.reload).to be_disabled
+    end
+  end
+
   describe 'when trying to create multiple hooks for an app' do
     let(:account) { create(:account) }
 

@@ -63,6 +63,13 @@ module Chatwoot
       'Referrer-Policy' => 'strict-origin-when-cross-origin'
     }
 
+    # Rails 7.1 record protection: reject writes to persisted readonly attributes.
+    config.active_record.raise_on_assign_to_attr_readonly = true
+
+    # Preserve association presence checks on every save. Several core tables
+    # lack database foreign keys; relaxing the check needs a separate integrity audit.
+    config.active_record.belongs_to_required_validates_foreign_key = true
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')
