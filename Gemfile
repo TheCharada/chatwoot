@@ -11,7 +11,7 @@ gem 'rails', '8.0.5.2'
 gem 'bootsnap', require: false
 
 ##-- rails application helper gems --##
-gem 'acts-as-taggable-on'
+gem 'acts-as-taggable-on', '~> 13.0.0'
 gem 'attr_extras'
 gem 'browser'
 gem 'hashie'
@@ -87,10 +87,10 @@ gem 'barnes'
 gem 'devise', '>= 4.9.4'
 # 2.2.3 requires Devise 5; Chatwoot remains on Devise 4 for this upgrade stack.
 gem 'devise-secure_password', '2.2.1'
-gem 'devise_token_auth', '>= 1.2.3'
+gem 'devise_token_auth', '~> 1.2.6'
 gem 'rails-i18n', '~> 8.1.0'
 # two-factor authentication
-gem 'devise-two-factor', '>= 5.0.0'
+gem 'devise-two-factor', '~> 6.4.0'
 # authorization
 gem 'jwt', '~> 2.10', '>= 2.10.3'
 gem 'pundit'
@@ -233,7 +233,7 @@ end
 
 group :development do
   gem 'annotaterb'
-  gem 'bullet'
+  gem 'bullet', '~> 8.1.3'
   gem 'letter_opener'
   gem 'scss_lint', require: false
   gem 'web-console', '>= 4.2.1'
