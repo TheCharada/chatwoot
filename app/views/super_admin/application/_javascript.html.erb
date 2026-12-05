@@ -7,7 +7,9 @@ but each page can define additional JS sources
 by providing a `content_for(:javascript)` block.
 %>
 
-<% Administrate::Engine.javascripts.each do |js_path| %>
+<%# Keep the existing UJS and picker behavior; do not load the Turbo bundle in this layout. %>
+<%= javascript_include_tag 'super_admin/compatibility' %>
+<% Administrate::Engine.javascripts.reject { |path| path.delete_suffix('.js') == 'administrate/application' }.each do |js_path| %>
   <%= javascript_include_tag js_path %>
 <% end %>
 

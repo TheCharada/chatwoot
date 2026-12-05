@@ -4,7 +4,9 @@ module AssignmentHandler
 
   included do
     before_save :ensure_assignee_is_from_team
-    after_commit :notify_assignment_change, :process_assignment_changes
+    # Preserve activity creation before assignment events and before earlier concerns.
+    after_commit :notify_assignment_change, prepend: true
+    after_commit :process_assignment_changes, prepend: true
   end
 
   private

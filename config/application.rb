@@ -35,8 +35,19 @@ end
 
 module Chatwoot
   class Application < Rails::Application
-    # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.0
+    # Rails 7.1 defaults were reviewed individually; retain only the
+    # compatibility overrides documented in docs/rails_upgrades/8_1_defaults.md.
+    config.load_defaults 7.1
+
+    # Event payloads and label rollback state depend on per-instance change
+    # tracking. Retain the existing commit/rollback instance selection until
+    # multi-instance transaction paths have been audited.
+    config.active_record.run_commit_callbacks_on_first_saved_instances_in_transaction = true
+
+    # Preserve association presence checks on every save. Several core tables
+    # lack database foreign keys; relaxing the check needs a separate integrity audit.
+    config.active_record.belongs_to_required_validates_foreign_key = true
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')
@@ -69,6 +80,12 @@ module Chatwoot
 
     # Disable PDF/video preview generation as we don't use them
     config.active_storage.previewers = []
+
+    # Preserve existing derived encryption keys, including deterministic
+    # ciphertext lookups, across framework defaults upgrades. Changing the
+    # digest requires a separately rehearsed key/data migration.
+    config.active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA1
+    config.active_record.encryption.support_sha1_for_non_deterministic_encryption = true
 
     # Active Record Encryption configuration
     # Required for MFA/2FA features - skip if not using encryption

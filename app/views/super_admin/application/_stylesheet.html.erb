@@ -7,7 +7,9 @@ but each page can define additional CSS sources
 by providing a `content_for(:stylesheet)` block.
 %>
 
-<% Administrate::Engine.stylesheets.each do |css_path| %>
+<%# The Vite entrypoint owns the Super Admin styles; only load the picker base CSS. %>
+<%= stylesheet_link_tag 'super_admin/pickers' %>
+<% Administrate::Engine.stylesheets.reject { |path| path.delete_suffix('.css') == 'administrate/application' }.each do |css_path| %>
   <%= stylesheet_link_tag css_path %>
 <% end %>
 

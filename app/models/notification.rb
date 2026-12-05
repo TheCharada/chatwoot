@@ -47,10 +47,11 @@ class Notification < ApplicationRecord
     voice_call_missed: 9
   }.freeze
 
-  enum notification_type: NOTIFICATION_TYPES
+  enum :notification_type, NOTIFICATION_TYPES
 
   before_create :set_last_activity_at
-  after_create_commit :process_notification_delivery, :dispatch_create_event
+  after_create_commit :dispatch_create_event
+  after_create_commit :process_notification_delivery
   after_destroy_commit :dispatch_destroy_event
   after_update_commit :dispatch_update_event
 

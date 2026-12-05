@@ -33,6 +33,7 @@ master.key
 public/uploads
 public/packs*
 public/assets/administrate*
+/public/assets/super_admin/
 public/assets/action*.js
 public/assets/activestorage*.js
 public/assets/trix*

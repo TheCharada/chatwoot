@@ -15,7 +15,7 @@ class Shopify::CallbackService
       loop do
         hook = account.hooks.find_by(app_id: 'shopify')
         unless hook
-          account.hooks.create!(shopify_hook_attributes(credentials))
+          account.hooks.create!(shopify_hook_attributes(credentials).merge(app_id: 'shopify'))
           break
         end
 
@@ -44,7 +44,6 @@ class Shopify::CallbackService
 
   def shopify_hook_attributes(credentials)
     {
-      app_id: 'shopify',
       access_token: credentials['access_token'],
       status: 'enabled',
       reference_id: @shop,

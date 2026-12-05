@@ -83,8 +83,8 @@ class Conversation < ApplicationRecord
   validates :uuid, uniqueness: true
   validate :validate_referer_url
 
-  enum status: { open: 0, resolved: 1, pending: 2, snoozed: 3 }
-  enum priority: { low: 0, medium: 1, high: 2, urgent: 3 }
+  enum :status, { open: 0, resolved: 1, pending: 2, snoozed: 3 }
+  enum :priority, { low: 0, medium: 1, high: 2, urgent: 3 }
 
   scope :unassigned, -> { where(assignee_id: nil, assignee_agent_bot_id: nil) }
   scope :assigned, -> { where.not(assignee_id: nil).or(where.not(assignee_agent_bot_id: nil)) }
@@ -139,11 +139,11 @@ class Conversation < ApplicationRecord
   before_create :ensure_waiting_since
   after_create :mark_contact_as_lead
 
-  after_update_commit :execute_after_update_commit_callbacks
-  after_create_commit :notify_conversation_creation
-  after_create_commit :load_attributes_created_by_db_triggers
+  # These callbacks precede the callbacks registered by the included concerns.
+  after_update_commit :execute_after_update_commit_callbacks, prepend: true
+  after_create_commit :notify_conversation_creation, prepend: true
   before_destroy :set_unread_count_deletion_data
-  after_destroy_commit :notify_conversation_deletion
+  after_destroy_commit :notify_conversation_deletion, prepend: true
 
   delegate :auto_resolve_after, to: :account
 
@@ -334,6 +334,7 @@ class Conversation < ApplicationRecord
   end
 
   def notify_conversation_creation
+    load_attributes_created_by_db_triggers
     dispatcher_dispatch(CONVERSATION_CREATED)
   end
 

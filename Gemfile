@@ -5,13 +5,13 @@ ruby '3.4.4'
 ##-- base gems for rails --##
 
 gem 'rack-cors', '2.0.0', require: 'rack/cors'
-gem 'rails', '7.2.3.1'
+gem 'rails', '8.1.4.1'
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
 
 ##-- rails application helper gems --##
-gem 'acts-as-taggable-on'
+gem 'acts-as-taggable-on', '~> 13.0.0'
 gem 'attr_extras'
 gem 'browser'
 gem 'hashie'
@@ -57,12 +57,14 @@ gem 'aws-sdk-sesv2', require: false
 gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
 gem 'image_processing'
+gem 'mini_magick', '~> 5.0', require: false
+gem 'ruby-vips', '~> 2.0', require: false
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
 
 ##-- gems for database --#
-gem 'groupdate'
+gem 'groupdate', '~> 6.7.0'
 gem 'pg'
 gem 'redis'
 gem 'redis-namespace'
@@ -85,18 +87,22 @@ gem 'barnes'
 gem 'devise', '>= 4.9.4'
 # 2.2.3 requires Devise 5; Chatwoot remains on Devise 4 for this upgrade stack.
 gem 'devise-secure_password', '2.2.1'
-gem 'devise_token_auth', '>= 1.2.3'
-gem 'rails-i18n', '~> 7.0'
+gem 'devise_token_auth', '~> 1.2.6'
+gem 'rails-i18n', '~> 8.1.0'
 # two-factor authentication
-gem 'devise-two-factor', '>= 5.0.0'
+gem 'devise-two-factor', '~> 6.4.0'
 # authorization
 gem 'jwt', '~> 2.10', '>= 2.10.3'
 gem 'pundit'
 
 # super admin
-gem 'administrate', '>= 0.20.1'
+gem 'administrate', '~> 1.0.0'
 gem 'administrate-field-active_storage', '>= 1.0.3'
-gem 'administrate-field-belongs_to_search', '>= 0.10.0'
+# Keep the existing Super Admin asset pipeline independent of Administrate.
+gem 'jquery-rails', '~> 4.6.0'
+gem 'sassc-rails', '~> 2.1'
+gem 'selectize-rails', '~> 0.6'
+gem 'sprockets-rails', '~> 3.4'
 
 ##--- gems for pubsub service ---##
 # https://karolgalanciak.com/blog/2019/11/30/from-activerecord-callbacks-to-publish-slash-subscribe-pattern-and-event-driven-design/
@@ -183,7 +189,7 @@ gem 'lograge', '~> 0.14.0', require: false
 # worked with microsoft refresh token
 gem 'omniauth-oauth2'
 
-gem 'audited', '~> 5.4', '>= 5.4.1'
+gem 'audited', '~> 5.8.0'
 
 # need for google auth
 gem 'omniauth', '>= 2.1.2'
@@ -227,7 +233,7 @@ end
 
 group :development do
   gem 'annotaterb'
-  gem 'bullet'
+  gem 'bullet', '~> 8.1.3'
   gem 'letter_opener'
   gem 'scss_lint', require: false
   gem 'web-console', '>= 4.2.1'

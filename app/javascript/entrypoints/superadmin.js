@@ -1,4 +1,5 @@
 import { initializeCommandBar } from '../superadmin/commandBar';
+import { initializeAssociationSearch } from '../superadmin/associationSearch';
 
 // This module is deferred, so the document is already parsed when it runs.
 
@@ -422,6 +423,7 @@ const initializePageProgress = () => {
   window.navigation.addEventListener('navigateerror', reset);
 };
 
+initializeAssociationSearch();
 initializeAccountSuspensionForm();
 initializeBannerForm();
 initializeTabs();

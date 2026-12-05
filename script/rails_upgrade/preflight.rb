@@ -35,7 +35,7 @@ class RailsUpgrade::Preflight
   end
 
   def check_framework_defaults
-    expected = ENV.fetch('EXPECTED_CONFIG_DEFAULTS', '7.0')
+    expected = ENV.fetch('EXPECTED_CONFIG_DEFAULTS', '7.1')
     actual = Rails.application.config.loaded_config_version.to_s
     check('rails.framework_defaults', expected: expected, actual: actual) { actual == expected }
   end
