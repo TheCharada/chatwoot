@@ -103,9 +103,9 @@ GEM
       net-http2 (>= 0.18.3, < 2)
     ast (2.4.3)
     attr_extras (7.1.0)
-    audited (5.4.1)
-      activerecord (>= 5.0, < 7.7)
-      activesupport (>= 5.0, < 7.7)
+    audited (5.8.0)
+      activerecord (>= 5.2, < 8.2)
+      activesupport (>= 5.2, < 8.2)
     auth-sanitizer (0.2.5)
       version_gem (~> 1.1, >= 1.1.16)
     aws-actionmailbox-ses (0.1.0)
@@ -1073,7 +1073,7 @@ DEPENDENCIES
   annotaterb
   apnotic (~> 1.8)
   attr_extras
-  audited (~> 5.4, >= 5.4.1)
+  audited (~> 5.8.0)
   aws-actionmailbox-ses (~> 0)
   aws-sdk-s3
   aws-sdk-sesv2
