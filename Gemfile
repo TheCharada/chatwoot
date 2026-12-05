@@ -5,7 +5,7 @@ ruby '3.4.4'
 ##-- base gems for rails --##
 
 gem 'rack-cors', '2.0.0', require: 'rack/cors'
-gem 'rails', '8.0.5.2'
+gem 'rails', '8.1.4.1'
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
