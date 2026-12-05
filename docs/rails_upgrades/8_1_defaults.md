@@ -52,11 +52,22 @@ so enabling it without an integrity audit could allow updates to orphaned
 records. Treat that setting as a deliberate compatibility override rather
 than implicitly enabling it with a future load_defaults bump.
 
+## Stage 4b: Rails 7.1 secure token initialization
+
+Set `generate_secure_token_on = :initialize` to generate missing secure tokens
+when a new model instance is initialized rather than just before insertion.
+Rails guards the callback with `new_record?` and checks whether the token
+already has a value. Existing persisted tokens are not rotated by this
+setting. The application's explicit password-change rotation and webhook
+secret regeneration logic remain unchanged. Validate widget and webhook
+tokens, explicitly supplied values, API access and pubsub authentication,
+including encrypted webhook secrets with test-only encryption keys.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 record behavior | Association integrity audit, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 record behavior | Association integrity audit, commit callbacks, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |

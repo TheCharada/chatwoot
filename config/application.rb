@@ -65,6 +65,7 @@ module Chatwoot
 
     # Rails 7.1 record protection: reject writes to persisted readonly attributes.
     config.active_record.raise_on_assign_to_attr_readonly = true
+    config.active_record.generate_secure_token_on = :initialize
 
     # Preserve association presence checks on every save. Several core tables
     # lack database foreign keys; relaxing the check needs a separate integrity audit.
