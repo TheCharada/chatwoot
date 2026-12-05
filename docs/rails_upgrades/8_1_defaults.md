@@ -91,11 +91,33 @@ be validated in integration tests, especially attachment and search handling.
 Keep the first-saved-instance and before-commit deduplication settings
 unchanged pending separate transaction tests.
 
+## Stage 4d: Rails 7.1 before-commit callback selection
+
+Enable `before_committed_on_all_records`. Rails 8.1.4.1 deduplicates
+before-commit callbacks by record identity and selects the last registered
+instance of each record, rather than the first equal instance. This does not
+cause callbacks to run on every Ruby object for the same database row.
+
+Retain `run_commit_callbacks_on_first_saved_instances_in_transaction = true`
+explicitly for after-commit and after-rollback callbacks. Conversation
+assignment and event payloads depend on saved_changes, while
+Labelable::Persistence keeps transaction snapshots on individual instances.
+Changing the selected instance can drop change information or leave local
+snapshot state behind. Neither setting aggregates changes across all saves.
+Audit multi-instance transactions and test event delivery and rollback
+before changing this compatibility override.
+
+No application model-level before_commit declaration was found in the
+initial CE source search. Dependencies can still register such callbacks.
+The isolated regression spec checks the framework's before/after selection
+using two instances of a test-only model over an existing test table,
+without adding a migration.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 record behavior | Association integrity audit, commit instance selection, before-commit deduplication, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 record behavior | Association integrity audit, commit/rollback instance audit, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |

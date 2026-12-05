@@ -67,6 +67,12 @@ module Chatwoot
     config.active_record.raise_on_assign_to_attr_readonly = true
     config.active_record.generate_secure_token_on = :initialize
     config.active_record.run_after_transaction_callbacks_in_order_defined = true
+    config.active_record.before_committed_on_all_records = true
+
+    # Event payloads and label rollback state depend on per-instance change
+    # tracking. Retain the existing commit/rollback instance selection until
+    # multi-instance transaction paths have been audited.
+    config.active_record.run_commit_callbacks_on_first_saved_instances_in_transaction = true
 
     # Preserve association presence checks on every save. Several core tables
     # lack database foreign keys; relaxing the check needs a separate integrity audit.
