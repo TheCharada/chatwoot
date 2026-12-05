@@ -239,7 +239,8 @@ RSpec.describe 'Profile API', type: :request do
     context 'when an authenticated user updates email' do
       let(:agent) { create(:user, password: 'Test123!', account: account, role: :agent) }
 
-      it 'populates the unconfirmed email' do
+      it 'populates the unconfirmed email without changing the current email' do
+        original_email = agent.email
         new_email = Faker::Internet.email
         put '/api/v1/profile',
             params: { profile: { email: new_email } },
@@ -250,6 +251,7 @@ RSpec.describe 'Profile API', type: :request do
         agent.reload
 
         expect(agent.unconfirmed_email).to eq(new_email)
+        expect(agent.email).to eq(original_email)
       end
     end
   end
