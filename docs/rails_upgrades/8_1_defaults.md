@@ -195,12 +195,39 @@ after each example. This tests two writer configurations in Rails
 application objects may still have incompatible class internals.
 No persisted cache entries or job payloads are rewritten.
 
+## Stage 5c: Rails 7.1 message serializer
+
+Set `active_support.message_serializer = :json_allow_marshal` while
+explicitly retaining the legacy metadata envelope. The default
+MessageVerifier and MessageEncryptor codecs now write JSON and accept
+authenticated legacy Marshal payloads. Rails 7.2.3.1's symbol-based
+`:marshal` serializer also recognizes JSON. Do not use the raw Marshal
+module as the rollback reader: it does not implement this fallback.
+
+JSON does not preserve every Ruby type (for example symbol keys become
+strings), so compatibility of arbitrary application objects is not
+implied. Known Redis::SecureStorage payloads are JSON strings before
+encryption; retain its existing key derivation, cipher and TTL. Signed
+GlobalID 1.2.1 signs URI strings with purpose and expiry. Cookies use
+their own explicit serializer; leave cookie settings, secret_key_base,
+signed-ID key derivation, Active Record encryption and job formats alone.
+
+Regression tests exercise the actual default verifier and encryptor
+with explicit legacy-format peers, purpose/expiry enforcement,
+tampering rejection and Signed GlobalID lookup in both directions.
+The tests run inside Rails 8.1 with trusted synthetic payloads and do
+not prove an end-to-end downgrade to Rails 7.2. Rehearse existing
+sessions, OAuth states and Active Storage URLs in a mixed-version
+environment before production rollout. Keep Marshal read compatibility
+until outstanding legacy tokens are retired; the new writer alone
+does not remove Marshal deserialization.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
 | 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
-| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message serializer/metadata | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message metadata | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
 | 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
