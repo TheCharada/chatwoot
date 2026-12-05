@@ -288,6 +288,36 @@ FactoryBot/AssociationStyle:
 Rails/EnumSyntax:
   Enabled: false
 
+# Migrate existing API parameter contracts separately: expect requires a nonempty
+# permitted result and distinguishes nested arrays from hashes. Keep the cop
+# active for other controllers rather than changing accepted payloads during
+# the framework upgrade.
+Rails/StrongParametersExpect:
+  Exclude:
+    - 'app/controllers/api/v1/accounts/agents_controller.rb'
+    - 'app/controllers/api/v1/accounts/articles_controller.rb'
+    - 'app/controllers/api/v1/accounts/assignment_policies_controller.rb'
+    - 'app/controllers/api/v1/accounts/campaigns_controller.rb'
+    - 'app/controllers/api/v1/accounts/canned_responses_controller.rb'
+    - 'app/controllers/api/v1/accounts/captain/preferences_controller.rb'
+    - 'app/controllers/api/v1/accounts/categories_controller.rb'
+    - 'app/controllers/api/v1/accounts/channels/twilio_channels_controller.rb'
+    - 'app/controllers/api/v1/accounts/companies_controller.rb'
+    - 'app/controllers/api/v1/accounts/contacts/notes_controller.rb'
+    - 'app/controllers/api/v1/accounts/custom_attribute_definitions_controller.rb'
+    - 'app/controllers/api/v1/accounts/custom_filters_controller.rb'
+    - 'app/controllers/api/v1/accounts/dashboard_apps_controller.rb'
+    - 'app/controllers/api/v1/accounts/inbox_csat_templates_controller.rb'
+    - 'app/controllers/api/v1/accounts/integrations/hooks_controller.rb'
+    - 'app/controllers/api/v1/accounts/labels_controller.rb'
+    - 'app/controllers/api/v1/accounts/notification_settings_controller.rb'
+    - 'app/controllers/api/v1/accounts/portals_controller.rb'
+    - 'app/controllers/api/v1/accounts/teams_controller.rb'
+    - 'app/controllers/api/v1/accounts/webhooks_controller.rb'
+    - 'app/controllers/api/v1/notification_subscriptions_controller.rb'
+    - 'app/controllers/api/v1/profiles_controller.rb'
+    - 'app/controllers/super_admin/installation_configs_controller.rb'
+
 Lint/RedundantTypeConversion:
   Enabled: false
 

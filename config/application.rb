@@ -37,6 +37,8 @@ module Chatwoot
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.0
+    # Opt in to Rails 8.1 timezone preservation independently of other defaults.
+    config.active_support.to_time_preserves_timezone = :zone
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')
