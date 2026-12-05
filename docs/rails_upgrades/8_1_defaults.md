@@ -147,12 +147,36 @@ Gemfile does not include sqlite3; no SQLite runtime validation is intended.
 An isolated MemoryStore regression spec checks invalid lifetimes and
 normal expiration behavior without accessing or clearing Redis.
 
+## Stage 5a: Rails 7.1 cache format
+
+Set `active_support.cache_format_version = 7.1`. The Rails bootstrap
+applies this before initializing the application cache. The new cache
+coder stores expiration and version metadata separately from the value,
+and avoids Marshal for supported string encodings. Non-string objects
+still use Marshal by default.
+
+The cache coder and fallback serializer in both Rails 7.2.3.1 and
+8.1.4.1 recognize the 7.0 and 7.1 formats. Specs construct two stores
+with different write formats over the same isolated MockRedis instance
+and check both read directions, compressed values, version mismatches
+and the Rack::Attack raw counter path. This exercises the installed
+Rails 8.1 readers and writers, not a separately booted Rails 7.2
+application. A mixed-version deployment still needs a rehearsal if
+cached values contain application classes whose representation changed.
+
+Rack::Attack 6.7.0 uses raw Redis values for its counters through its
+RedisCacheStore proxy. Retain its existing pool, namespace and expiry
+policy. Do not flush Redis: the same service may hold Sidekiq jobs,
+authentication state, counters and other application data. No Redis
+key migration or change to Active Record encryption, message metadata,
+cookie serialization or model marshalling is included in this stage.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
 | 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
-| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
 | 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
