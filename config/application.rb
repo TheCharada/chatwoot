@@ -80,9 +80,9 @@ module Chatwoot
     config.active_record.marshalling_format_version = 7.1
 
     # Prefer JSON for signed/encrypted messages while accepting legacy Marshal.
-    # Keep the existing metadata envelope until its compatibility is tested.
+    # Serialize message content and metadata together, retaining legacy readers.
     config.active_support.message_serializer = :json_allow_marshal
-    config.active_support.use_message_serializer_for_metadata = false
+    config.active_support.use_message_serializer_for_metadata = true
     config.active_record.sqlite3_adapter_strict_strings_by_default = true
 
     # Event payloads and label rollback state depend on per-instance change

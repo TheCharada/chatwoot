@@ -222,12 +222,35 @@ environment before production rollout. Keep Marshal read compatibility
 until outstanding legacy tokens are retired; the new writer alone
 does not remove Marshal deserialization.
 
+## Stage 5d: Rails 7.1 message metadata
+
+Enable `active_support.use_message_serializer_for_metadata` alongside
+the already validated JSON writer. For supported serializers, the new
+envelope stores the data directly with purpose and expiry, instead of
+embedding a separately serialized Base64 string. Both formats are
+recognized by the reader irrespective of the writer setting.
+The metadata implementation is identical in Rails 7.2.3.1 and 8.1.4.1.
+
+Cookies use their own NullSerializer for the inner cryptographic codec,
+which is not in Metadata::ENVELOPE_SERIALIZERS; their envelope and
+cookie-specific serialization remain unchanged. Redis::SecureStorage
+does not supply purpose/expiry metadata to its encryptor, so this
+setting does not alter its payload. Keep keys and cipher unchanged.
+
+Extend the existing verifier/encryptor specs with forced legacy
+metadata writers, direct JSON envelope assertions, signed GlobalID
+and actual Active Storage verifier compatibility, expiry and purpose
+rejection. The legacy writer option does not disable the new reader.
+These are Rails 8.1 in-process checks, not a cross-version production
+rehearsal. Existing issued URLs and sessions still need deployment
+smoke checks. Do not rotate secrets or clear Redis.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
 | 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
-| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message metadata | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| 7.1 persisted formats | Encryption digest and legacy SHA-1 support | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
 | 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
