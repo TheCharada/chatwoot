@@ -64,7 +64,7 @@ gem 'ruby-vips', '~> 2.0', require: false
 gem 'aws-actionmailbox-ses', '~> 0'
 
 ##-- gems for database --#
-gem 'groupdate'
+gem 'groupdate', '~> 6.7.0'
 gem 'pg'
 gem 'redis'
 gem 'redis-namespace'
