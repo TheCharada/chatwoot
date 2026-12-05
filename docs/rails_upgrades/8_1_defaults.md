@@ -52,6 +52,13 @@ so enabling it without an integrity audit could allow updates to orphaned
 records. Treat that setting as a deliberate compatibility override rather
 than implicitly enabling it with a future load_defaults bump.
 
+The complete CE suite exposed Shopify reconnection paths that reassigned
+the readonly app_id even when its value was unchanged. Keep app_id in the
+creation path only; existing hooks receive mutable credentials, status,
+reference and settings. Retain the generation checks and row locking.
+The existing callback request specs cover both retained-hook reconnection
+flows.
+
 ## Stage 4b: Rails 7.1 secure token initialization
 
 Set `generate_secure_token_on = :initialize` to generate missing secure tokens

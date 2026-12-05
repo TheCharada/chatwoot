@@ -14,8 +14,10 @@ RSpec.describe Channel::WebWidget do
     end
 
     it 'preserves explicitly supplied tokens' do
-      widget = described_class.new(account: create(:account), website_url: 'https://example.com',
-                                  website_token: 'explicit-website-token', hmac_token: 'explicit-hmac-token')
+      widget = described_class.new(
+        account: create(:account), website_url: 'https://example.com',
+        website_token: 'explicit-website-token', hmac_token: 'explicit-hmac-token'
+      )
       widget.save!
 
       expect(widget.reload.website_token).to eq('explicit-website-token')

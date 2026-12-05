@@ -101,7 +101,9 @@ RSpec.describe Shopify::CallbacksController, type: :request do
         expect do
           get shopify_callback_path, params: params
         end.not_to change(Integrations::Hook, :count)
+        expect(response).to redirect_to(shopify_redirect_uri)
         expect(hook.reload).to be_enabled
+        expect(hook.app_id).to eq('shopify')
         expect(hook.access_token).to eq(access_token)
         expect(Shopify::UninstallationService.new(hook: hook, occurred_at: 2.days.ago).perform).to eq(:stale)
         expect(hook.reload).to be_enabled
