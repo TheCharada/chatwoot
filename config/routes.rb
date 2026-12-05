@@ -707,8 +707,8 @@ Rails.application.routes.draw do
   get 'hc/:slug/articles/:article_slug', to: 'public/api/v1/portals/articles#show', as: :public_portal_article
 
   # ----------------------------------------------------------------------
-  # Used in mailer templates
-  resource :app, only: [:index] do
+  # Used in mailer templates. The singleton is only a namespace for nested routes.
+  resource :app, only: [] do
     resources :accounts do
       resources :conversations, only: [:show]
     end
