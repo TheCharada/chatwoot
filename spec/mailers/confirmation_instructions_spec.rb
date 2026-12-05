@@ -7,13 +7,13 @@ RSpec.describe 'Devise::Mailer' do
     let(:account) { create(:account) }
     let!(:confirmable_user) { create(:user, inviter: inviter_val, account: account) }
     let(:inviter_val) { nil }
-    let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {}) }
+    let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, confirmable_user.confirmation_token, {}) }
     let(:mail_body) { CGI.unescapeHTML(mail.body.to_s) }
 
     before do
       # to verify the token in email
       confirmable_user.update!(confirmed_at: nil)
-      confirmable_user.send(:generate_confirmation_token)
+      confirmable_user.send(:generate_confirmation_token!)
     end
 
     it 'has the correct header data' do
@@ -46,8 +46,15 @@ RSpec.describe 'Devise::Mailer' do
     end
 
     it 'sends a confirmation link' do
-      expect(mail.body).to include("app/auth/confirmation?confirmation_token=#{confirmable_user.confirmation_token}")
-      expect(mail.body).not_to include('app/auth/password/edit')
+      perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+        confirmable_user.reload.send_confirmation_instructions
+      end
+
+      confirmation_mail = ActionMailer::Base.deliveries.last
+      expect(confirmable_user.reload.confirmation_token).to be_present
+      expect(confirmation_mail.to).to contain_exactly(confirmable_user.email)
+      expect(confirmation_mail.body.to_s).to include("app/auth/confirmation?confirmation_token=#{confirmable_user.confirmation_token}")
+      expect(confirmation_mail.body.to_s).not_to include('app/auth/password/edit')
     end
 
     it 'does not render the agent notification preferences footer' do
@@ -76,7 +83,7 @@ RSpec.describe 'Devise::Mailer' do
       end
 
       it 'sends a confirmation link' do
-        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {})
+        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, confirmable_user.confirmation_token, {})
         confirmation_body = CGI.unescapeHTML(confirmation_mail.body.to_s)
 
         expect(confirmation_body).to include('Confirm your new email address')
@@ -94,7 +101,7 @@ RSpec.describe 'Devise::Mailer' do
       end
 
       it 'sends a confirmation link' do
-        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {})
+        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, confirmable_user.confirmation_token, {})
         confirmation_body = CGI.unescapeHTML(confirmation_mail.body.to_s)
 
         expect(confirmation_body).to include('Confirm your new email address')
@@ -111,7 +118,7 @@ RSpec.describe 'Devise::Mailer' do
       end
 
       it 'send instructions with the link to login' do
-        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {})
+        confirmation_mail = Devise::Mailer.confirmation_instructions(confirmable_user.reload, confirmable_user.confirmation_token, {})
         confirmation_body = CGI.unescapeHTML(confirmation_mail.body.to_s)
 
         expect(confirmation_body).to include('Your account is ready')
