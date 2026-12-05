@@ -245,12 +245,49 @@ These are Rails 8.1 in-process checks, not a cross-version production
 rehearsal. Existing issued URLs and sessions still need deployment
 smoke checks. Do not rotate secrets or clear Redis.
 
+## Stage 5e: Active Record encryption compatibility decision
+
+Explicitly retain `encryption.hash_digest_class = OpenSSL::Digest::SHA1`
+and `encryption.support_sha1_for_non_deterministic_encryption = true`.
+These preserve the Rails 7.0 encryption configuration even when
+load_defaults is advanced. The digest controls PBKDF2 key derivation,
+not the AES-256-GCM data cipher. Changing it with the same environment
+secrets produces different encryption keys.
+
+The native SHA-1 fallback registers a previous non-deterministic
+scheme using the primary key. It does not cover deterministic attributes.
+The CE source search found User.otp_secret, Channel::Telegram.bot_token
+and Integrations::Hook.access_token declared deterministic. Their
+ciphertext equality and lookup/uniqueness semantics must be preserved.
+The existing plaintext compatibility setting can also return unreadable
+ciphertext as if it were plaintext, so successful attribute access
+alone is not proof of correct decryption.
+
+Tests use explicit SHA-1 and SHA-256 providers with test-only credentials
+to establish key incompatibility and exercise real encrypted columns,
+including deterministic Telegram lookup. No new ciphertext format is
+enabled, no existing data is rewritten, and no key rotation is required
+for this checkpoint. Do not replace the secrets of an existing database
+with newly generated test keys.
+
+To adopt SHA-256 later, separately inventory actual encrypted data,
+including conditionally encrypted models; verify ciphertext by strict
+authenticated decryption rather than plaintext fallback; prepare a
+deterministic previous scheme and query/uniqueness tests; rehearse
+migration and rollback on a database copy with its existing keys.
+Non-deterministic SHA-256 writers would require a SHA-256-capable
+rollback reader. Deterministic fixed schemes write with the oldest
+configured scheme by default, so changing the digest alone is not a
+complete deterministic migration. Retain SHA-1 compatibility until all
+legacy ciphertext is accounted for. This is a deliberate compatibility
+override, not an assertion that SHA-256 migration has been completed.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
 | 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
-| 7.1 persisted formats | Encryption digest and legacy SHA-1 support | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| Encryption follow-up | SHA-256 key derivation migration and legacy SHA-1 retirement | Strict decryption, deterministic lookups/uniqueness, rehearsed migration and rollback with existing keys |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
 | 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
