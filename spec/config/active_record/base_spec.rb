@@ -7,6 +7,11 @@ RSpec.describe ActiveRecord::Base do
     FrameworkDefaultsRecord
   end
 
+  it 'retains association and commit instance compatibility' do
+    expect(described_class.belongs_to_required_validates_foreign_key).to be true
+    expect(described_class.run_commit_callbacks_on_first_saved_instances_in_transaction).to be true
+  end
+
   it 'requires an explicit coder for serialized attributes' do
     expect { record_class.serialize(:serialized_value) }.to raise_error(ArgumentError, /missing keyword: :coder/)
   end

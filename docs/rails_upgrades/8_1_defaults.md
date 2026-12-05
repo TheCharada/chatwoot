@@ -2,7 +2,8 @@
 
 The framework version checkpoint is complete at `da307b8`: CE specs, lint,
 dependency audit and AMD64/ARM64 builds passed; local functional smoke checks
-passed. The application deliberately still loads Rails 7.0 defaults.
+passed. The application initially retained Rails 7.0 defaults; stage 6
+consolidates the reviewed settings into Rails 7.1 defaults.
 
 The actual defaults below are based on
 [Rails 8.1.4.1 application configuration](https://github.com/rails/rails/blob/v8.1.4.1/railties/lib/rails/application/configuration.rb),
@@ -282,6 +283,30 @@ complete deterministic migration. Retain SHA-1 compatibility until all
 legacy ciphertext is accounted for. This is a deliberate compatibility
 override, not an assertion that SHA-256 migration has been completed.
 
+## Stage 6: consolidate Rails 7.1 defaults
+
+Advance `config.load_defaults` from 7.0 to 7.1 and remove the
+redundant per-setting declarations from stages 1–5. Compare the
+complete 7.1 branch of Rails 8.1.4.1's load_defaults implementation
+against the staged configuration before consolidation. No additional
+behavior change is intended. The framework itself now sets the HTML
+sanitizers, headers, loading, logging, serialization and cache defaults.
+
+Retain these four explicit compatibility overrides:
+
+- `active_record.belongs_to_required_validates_foreign_key = true`
+- `active_record.run_commit_callbacks_on_first_saved_instances_in_transaction = true`
+- `active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA1`
+- `active_record.encryption.support_sha1_for_non_deterministic_encryption = true`
+
+Preserve all application-specific configuration and the behavioral
+fixes introduced during the staged migration. Update the read-only
+preflight's default expected configuration version to 7.1. The historical
+stages above describe the original 7.0-based migration, not a second set
+of defaults to apply. Validate the consolidated configuration with the
+existing regression specs, eager loading, lint, preflight and full CI.
+Do not enable any 7.2 defaults in this consolidation.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
@@ -300,7 +325,7 @@ application-level enqueue-after-commit setting.
 ## Baseline and deployment constraints
 
 Run the existing read-only preflight with
-`EXPECTED_RAILS_VERSION=8.1.4.1 EXPECTED_CONFIG_DEFAULTS=7.0 bundle exec rails runner script/rails_upgrade/preflight.rb`
+`EXPECTED_RAILS_VERSION=8.1.4.1 EXPECTED_CONFIG_DEFAULTS=7.1 bundle exec rails runner script/rails_upgrade/preflight.rb`
 against an appropriate isolated database or replica. Use the installation's
 existing encryption keys for persisted-data checks; temporary keys are for
 fresh test fixtures only. Verify configured storage services separately.
