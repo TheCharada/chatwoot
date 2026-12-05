@@ -28,11 +28,20 @@ unchanged. Validate boot, Rake tasks, worker startup and the CE suite.
 The parameter-filter spec was moved to `spec/config/active_support/parameter_filter_spec.rb`
 to match its described class and the RuboCop path rule; no filtering behavior changed.
 
+## Stage 3: Rails 7.1 HTML and headers
+
+Adopt Rails' preferred HTML sanitizer for Action View and Action Text, and
+the HTML5 DOM testing parser when available. Match the Rails 7.1 default
+response headers (remove the obsolete X-Download-Options header). Preserve
+the existing per-controller widget and plain Help Center iframe exceptions.
+Add regression specs for safe formatting, unsafe URI/handler removal,
+default headers and embedding. Frontend DOMPurify and custom Markdown
+renderers are unchanged.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 HTML and headers | HTML5 parser/sanitizer, default response headers | Render mail, messages, Help Center and widget; verify CSP/framing |
 | 7.1 record behavior | Readonly assignment, belongs-to checks, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |

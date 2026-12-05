@@ -9,6 +9,25 @@ describe '/widget', type: :request do
   let(:token) { Widget::TokenService.new(payload: payload).generate_token }
 
   describe 'GET /widget' do
+    it 'allows embedding when no domain restriction is configured' do
+      web_widget.update!(allowed_domains: nil)
+
+      get widget_url(website_token: web_widget.website_token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers['X-Frame-Options']).to be_nil
+      expect(response.headers['X-Content-Type-Options']).to eq('nosniff')
+    end
+
+    it 'retains the configured frame ancestor restriction' do
+      web_widget.update!(allowed_domains: 'https://example.com')
+
+      get widget_url(website_token: web_widget.website_token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers['Content-Security-Policy']).to eq('frame-ancestors https://example.com')
+    end
+
     it 'renders the page correctly when called with website_token' do
       url = widget_url(website_token: web_widget.website_token)
 

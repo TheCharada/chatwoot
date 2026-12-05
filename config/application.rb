@@ -49,6 +49,20 @@ module Chatwoot
     config.active_record.query_log_tags_format = :sqlcommenter
     config.log_file_size = 100 * 1024 * 1024 if Rails.env.local?
 
+    # Rails 7.1 HTML parsing and response headers. Preserve controller-level
+    # iframe exceptions for widgets and embedded help centers.
+    require 'action_view/helpers'
+    config.dom_testing_default_html_version = defined?(Nokogiri::HTML5) ? :html5 : :html4
+    config.action_view.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
+    config.action_text.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
+    config.action_dispatch.default_headers = {
+      'X-Frame-Options' => 'SAMEORIGIN',
+      'X-XSS-Protection' => '0',
+      'X-Content-Type-Options' => 'nosniff',
+      'X-Permitted-Cross-Domain-Policies' => 'none',
+      'Referrer-Policy' => 'strict-origin-when-cross-origin'
+    }
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')
