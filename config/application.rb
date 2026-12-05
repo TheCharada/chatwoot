@@ -77,6 +77,7 @@ module Chatwoot
     # of silently discarding them. SQLite is not used by this application.
     config.active_support.raise_on_invalid_cache_expiration_time = true
     config.active_support.cache_format_version = 7.1
+    config.active_record.marshalling_format_version = 7.1
     config.active_record.sqlite3_adapter_strict_strings_by_default = true
 
     # Event payloads and label rollback state depend on per-instance change

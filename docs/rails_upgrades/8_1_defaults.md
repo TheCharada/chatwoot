@@ -171,12 +171,36 @@ authentication state, counters and other application data. No Redis
 key migration or change to Active Record encryption, message metadata,
 cookie serialization or model marshalling is included in this stage.
 
+## Stage 5b: Rails 7.1 Active Record marshalling
+
+Set `active_record.marshalling_format_version = 7.1`. The previous
+default (6.1) relies on Ruby Marshal's default object representation.
+The 7.1 representation stores database-form attributes, new-record
+state and cached associations with loaded or present targets.
+The ActiveRecord::Marshalling implementation is identical in the
+reviewed Rails 7.2.3.1 and 8.1.4.1 tags; the reader is available
+regardless of the selected writer format.
+
+No direct application Marshal.dump/Marshal.load call was found in the
+initial source search. Known Rails.cache consumers store counts and
+hashes; Active Job record arguments normally use GlobalID rather than
+Marshal. Do not change Sidekiq job serialization, database column coders
+or Redis secure storage in this stage.
+
+The isolated spec creates trusted in-memory Marshal payloads from
+AccountUser records, verifies both format directions, including a
+loaded account association, and restores the global writer setting
+after each example. This tests two writer configurations in Rails
+8.1, not a separately booted Rails 7.2 reader. Existing serialized
+application objects may still have incompatible class internals.
+No persisted cache entries or job payloads are rewritten.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
 | 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
-| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, message serializer/metadata | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
 | 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
