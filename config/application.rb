@@ -69,6 +69,10 @@ module Chatwoot
     config.active_record.run_after_transaction_callbacks_in_order_defined = true
     config.active_record.before_committed_on_all_records = true
 
+    # Require explicit coders for serialized attributes, without changing their
+    # existing persisted formats or encryption settings.
+    config.active_record.default_column_serializer = nil
+
     # Event payloads and label rollback state depend on per-instance change
     # tracking. Retain the existing commit/rollback instance selection until
     # multi-instance transaction paths have been audited.

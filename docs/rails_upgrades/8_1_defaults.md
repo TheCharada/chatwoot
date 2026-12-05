@@ -113,11 +113,27 @@ The isolated regression spec checks the framework's before/after selection
 using two instances of a test-only model over an existing test table,
 without adding a migration.
 
+## Stage 4e: Rails 7.1 explicit column serializers
+
+Set `active_record.default_column_serializer = nil` to require an explicit
+coder for new calls to `serialize`. The CE model declarations found in the
+source audit already specify YAML for InstallationConfig.serialized_value
+and User.otp_backup_codes; Audited 5.8.0 also specifies its own coder for
+Rails 7.1 and later. Preserve these declarations and the existing YAML
+permitted classes. No data migration, format conversion, encryption
+digest change or key rotation is introduced.
+
+Test rejection of an implicit coder and a nested InstallationConfig
+round trip. Run MFA and encrypted-credential specs with test-only keys;
+the existing preflight can check installed configuration data separately.
+The full suite remains necessary to catch implicit serializers in
+dependencies or other application code not found by the initial search.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 record behavior | Association integrity audit, commit/rollback instance audit, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 record behavior | Association integrity audit, commit/rollback instance audit | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |

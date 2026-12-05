@@ -7,6 +7,10 @@ RSpec.describe ActiveRecord::Base do
     FrameworkDefaultsRecord
   end
 
+  it 'requires an explicit coder for serialized attributes' do
+    expect { record_class.serialize(:serialized_value) }.to raise_error(ArgumentError, /missing keyword: :coder/)
+  end
+
   it 'uses the last registered instance before commit and the first saved instance after commit' do
     record = record_class.create!(name: 'framework-defaults-original')
     before_commit_names = []
