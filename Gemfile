@@ -96,9 +96,10 @@ gem 'jwt', '~> 2.10', '>= 2.10.3'
 gem 'pundit'
 
 # super admin
-gem 'administrate', '>= 0.20.1'
+gem 'administrate', '~> 1.0.0'
 gem 'administrate-field-active_storage', '>= 1.0.3'
 # Keep the existing Super Admin asset pipeline independent of Administrate.
+gem 'jquery-rails', '~> 4.6.0'
 gem 'sassc-rails', '~> 2.1'
 gem 'selectize-rails', '~> 0.6'
 gem 'sprockets-rails', '~> 3.4'

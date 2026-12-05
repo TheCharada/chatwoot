@@ -1,4 +1,4 @@
-// Use the Selectize instance supplied by Administrate's own asset bundle.
+// Use the Selectize instance supplied by the Super Admin compatibility bundle.
 export const initializeAssociationSearch = () => {
   const $ = window.jQuery;
   if (!$?.fn?.selectize) return;

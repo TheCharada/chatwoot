@@ -82,14 +82,11 @@ GEM
       zeitwerk (>= 2.4, < 3.0)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
-    administrate (0.20.1)
-      actionpack (>= 6.0, < 8.0)
-      actionview (>= 6.0, < 8.0)
-      activerecord (>= 6.0, < 8.0)
-      jquery-rails (~> 4.6.0)
+    administrate (1.0.0)
+      actionpack (>= 6.0, < 9.0)
+      actionview (>= 6.0, < 9.0)
+      activerecord (>= 6.0, < 9.0)
       kaminari (~> 1.2.2)
-      sassc-rails (~> 2.1)
-      selectize-rails (~> 0.6)
     administrate-field-active_storage (1.0.3)
       administrate (>= 0.2.2)
       rails (>= 7.0)
@@ -1070,7 +1067,7 @@ DEPENDENCIES
   active_record_query_trace
   activerecord-import
   acts-as-taggable-on
-  administrate (>= 0.20.1)
+  administrate (~> 1.0.0)
   administrate-field-active_storage (>= 1.0.3)
   ai-agents (~> 0.13.0)
   annotaterb
@@ -1127,6 +1124,7 @@ DEPENDENCIES
   image_processing
   iso-639
   jbuilder
+  jquery-rails (~> 4.6.0)
   json_refs
   json_schemer
   judoscale-rails
