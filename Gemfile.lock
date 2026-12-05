@@ -93,11 +93,6 @@ GEM
     administrate-field-active_storage (1.0.3)
       administrate (>= 0.2.2)
       rails (>= 7.0)
-    administrate-field-belongs_to_search (0.10.0)
-      administrate (>= 0.3, < 1.0)
-      jbuilder (~> 2)
-      rails (>= 4.2, < 8.0)
-      selectize-rails (~> 0.6)
     ai-agents (0.13.0)
       ruby_llm (~> 2.0.0)
     annotaterb (4.20.0)
@@ -1077,7 +1072,6 @@ DEPENDENCIES
   acts-as-taggable-on
   administrate (>= 0.20.1)
   administrate-field-active_storage (>= 1.0.3)
-  administrate-field-belongs_to_search (>= 0.10.0)
   ai-agents (~> 0.13.0)
   annotaterb
   apnotic (~> 1.8)
@@ -1189,10 +1183,12 @@ DEPENDENCIES
   ruby-openai
   ruby-vips (~> 2.0)
   ruby_llm (~> 2.0.0)
+  sassc-rails (~> 2.1)
   scout_apm
   scss_lint
   searchkick
   seed_dump
+  selectize-rails (~> 0.6)
   sentry-rails (>= 5.19.0)
   sentry-ruby
   sentry-sidekiq (>= 5.19.0)
@@ -1206,6 +1202,7 @@ DEPENDENCIES
   skooma
   slack-ruby-client (~> 2.7.0)
   speedshop-cloudwatch (~> 0.2.1)
+  sprockets-rails (~> 3.4)
   squasher
   ssrf_filter (~> 1.5)
   stackprof

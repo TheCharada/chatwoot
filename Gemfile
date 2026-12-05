@@ -98,7 +98,10 @@ gem 'pundit'
 # super admin
 gem 'administrate', '>= 0.20.1'
 gem 'administrate-field-active_storage', '>= 1.0.3'
-gem 'administrate-field-belongs_to_search', '>= 0.10.0'
+# Keep the existing Super Admin asset pipeline independent of Administrate.
+gem 'sassc-rails', '~> 2.1'
+gem 'selectize-rails', '~> 0.6'
+gem 'sprockets-rails', '~> 3.4'
 
 ##--- gems for pubsub service ---##
 # https://karolgalanciak.com/blog/2019/11/30/from-activerecord-callbacks-to-publish-slash-subscribe-pattern-and-event-driven-design/
