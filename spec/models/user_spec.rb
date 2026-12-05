@@ -137,6 +137,21 @@ RSpec.describe User do
     it 'mutates the value' do
       user.email = 'user@example.com'
       expect(user.will_save_change_to_email?).to be true
+      expect(user.devise_will_save_change_to_email?).to be true
+    end
+
+    it 'does not detect a change when the email is unchanged' do
+      expect(user.devise_will_save_change_to_email?).to be false
+    end
+
+    it 'preserves the confirmed email until the new address is confirmed' do
+      original_email = user.email
+
+      user.update!(email: 'user@example.com')
+
+      expect(user.reload.email).to eq(original_email)
+      expect(user.unconfirmed_email).to eq('user@example.com')
+      expect(user).to be_pending_reconfirmation
     end
   end
 

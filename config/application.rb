@@ -37,6 +37,57 @@ module Chatwoot
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.0
+
+    # Rails 7.1 defaults: enable parameter-filter compilation independently
+    # of persisted formats, encryption and transaction behavior.
+    config.precompile_filter_parameters = true
+    config.action_dispatch.debug_exception_log_level = :error
+
+    # Rails 7.1 loading and diagnostics. Keep Zeitwerk responsible for loading
+    # application constants; explicit requires should use absolute paths.
+    config.add_autoload_paths_to_load_path = false
+    config.active_record.query_log_tags_format = :sqlcommenter
+    config.log_file_size = 100 * 1024 * 1024 if Rails.env.local?
+
+    # Rails 7.1 HTML parsing and response headers. Preserve controller-level
+    # iframe exceptions for widgets and embedded help centers.
+    require 'action_view/helpers'
+    config.dom_testing_default_html_version = defined?(Nokogiri::HTML5) ? :html5 : :html4
+    config.action_view.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
+    config.action_text.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
+    config.action_dispatch.default_headers = {
+      'X-Frame-Options' => 'SAMEORIGIN',
+      'X-XSS-Protection' => '0',
+      'X-Content-Type-Options' => 'nosniff',
+      'X-Permitted-Cross-Domain-Policies' => 'none',
+      'Referrer-Policy' => 'strict-origin-when-cross-origin'
+    }
+
+    # Rails 7.1 record protection: reject writes to persisted readonly attributes.
+    config.active_record.raise_on_assign_to_attr_readonly = true
+    config.active_record.generate_secure_token_on = :initialize
+    config.active_record.run_after_transaction_callbacks_in_order_defined = true
+    config.active_record.before_committed_on_all_records = true
+
+    # Require explicit coders for serialized attributes, without changing their
+    # existing persisted formats or encryption settings.
+    config.active_record.default_column_serializer = nil
+
+    # Rails 7.1 validation defaults. Reject invalid cache lifetimes instead
+    # of silently discarding them. SQLite is not used by this application.
+    config.active_support.raise_on_invalid_cache_expiration_time = true
+    config.active_support.cache_format_version = 7.1
+    config.active_record.sqlite3_adapter_strict_strings_by_default = true
+
+    # Event payloads and label rollback state depend on per-instance change
+    # tracking. Retain the existing commit/rollback instance selection until
+    # multi-instance transaction paths have been audited.
+    config.active_record.run_commit_callbacks_on_first_saved_instances_in_transaction = true
+
+    # Preserve association presence checks on every save. Several core tables
+    # lack database foreign keys; relaxing the check needs a separate integrity audit.
+    config.active_record.belongs_to_required_validates_foreign_key = true
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')

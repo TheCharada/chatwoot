@@ -13,6 +13,23 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
   end
 
   describe 'GET /public/api/v1/portals/{portal_slug}' do
+    it 'retains the default security headers for regular pages' do
+      get "/hc/#{portal.slug}/en"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers['X-Frame-Options']).to eq('SAMEORIGIN')
+      expect(response.headers['X-Content-Type-Options']).to eq('nosniff')
+      expect(response.headers['X-XSS-Protection']).to eq('0')
+      expect(response.headers['X-Download-Options']).to be_nil
+    end
+
+    it 'allows embedding the plain layout' do
+      get "/hc/#{portal.slug}/en", params: { show_plain_layout: 'true' }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers['X-Frame-Options']).to be_nil
+    end
+
     it 'redirects to the portal default locale when locale is not present' do
       get "/hc/#{portal.slug}"
 

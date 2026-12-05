@@ -73,6 +73,20 @@ RSpec.describe Conversation do
                                                                     changed_attributes: nil, performed_by: nil)
     end
 
+    it 'loads generated identifiers before dispatching the creation event' do
+      identifiers_at_dispatch = []
+      allow(Rails.configuration.dispatcher).to receive(:dispatch) do |event, _time, payload|
+        next unless event == described_class::CONVERSATION_CREATED
+
+        record = payload.fetch(:conversation)
+        identifiers_at_dispatch << [record.display_id, record.uuid]
+      end
+
+      expect(conversation.display_id).to be_present
+      expect(conversation.uuid).to be_present
+      expect(identifiers_at_dispatch).to eq([[conversation.display_id, conversation.uuid]])
+    end
+
     it 'marks a visitor contact as a lead' do
       expect(conversation.contact.reload).to be_lead
     end

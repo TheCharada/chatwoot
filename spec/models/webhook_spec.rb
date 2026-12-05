@@ -12,6 +12,15 @@ RSpec.describe Webhook do
   describe 'secret token' do
     let!(:account) { create(:account) }
 
+    it 'generates a secret before persistence' do
+      webhook = described_class.new(account: account, url: 'https://example.com/webhook')
+      secret = webhook.secret
+
+      expect(secret).to match(/\A[1-9A-HJ-NP-Za-km-z]{24}\z/)
+      webhook.save!
+      expect(webhook.reload.secret).to eq(secret)
+    end
+
     it 'auto-generates a secret on create' do
       webhook = create(:webhook, account: account)
       expect(webhook.secret).to be_present

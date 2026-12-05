@@ -63,13 +63,14 @@ class Contact < ApplicationRecord
   has_many :messages, as: :sender, dependent: :destroy_async
   has_many :notes, dependent: :destroy_async
   before_validation :prepare_contact_attributes
-  after_create_commit :dispatch_create_event, :ip_lookup
-  after_update_commit :dispatch_update_event
-  after_destroy_commit :dispatch_destroy_event
+  after_create_commit :dispatch_create_event, prepend: true
+  after_create_commit :ip_lookup, prepend: true
+  after_update_commit :dispatch_update_event, prepend: true
+  after_destroy_commit :dispatch_destroy_event, prepend: true
   before_save :sync_contact_attributes
   include ContactCompanyAssociation
 
-  enum contact_type: { visitor: 0, lead: 1, customer: 2 }
+  enum :contact_type, { visitor: 0, lead: 1, customer: 2 }
 
   scope :order_on_last_activity_at, lambda { |direction|
     order(
