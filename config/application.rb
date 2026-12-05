@@ -73,6 +73,11 @@ module Chatwoot
     # existing persisted formats or encryption settings.
     config.active_record.default_column_serializer = nil
 
+    # Rails 7.1 validation defaults. Reject invalid cache lifetimes instead
+    # of silently discarding them. SQLite is not used by this application.
+    config.active_support.raise_on_invalid_cache_expiration_time = true
+    config.active_record.sqlite3_adapter_strict_strings_by_default = true
+
     # Event payloads and label rollback state depend on per-instance change
     # tracking. Retain the existing commit/rollback instance selection until
     # multi-instance transaction paths have been audited.

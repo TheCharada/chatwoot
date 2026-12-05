@@ -129,6 +129,24 @@ the existing preflight can check installed configuration data separately.
 The full suite remains necessary to catch implicit serializers in
 dependencies or other application code not found by the initial search.
 
+## Stage 4f: Rails 7.1 cache expiration and SQLite validation
+
+Enable `active_support.raise_on_invalid_cache_expiration_time` so negative
+per-call cache lifetimes raise ArgumentError instead of silently discarding
+the expiration option. Valid positive TTLs and zero remain accepted. The
+initial source review found positive fixed TTLs in IMAP failure tracking,
+Shopify subscription snapshots and the Super Admin dashboard. Rack::Attack
+uses a separate RedisCacheStore; exercise its rate-limiting tests as well.
+Do not change cache format, Redis pool configuration or Redis keys.
+
+Enable `active_record.sqlite3_adapter_strict_strings_by_default`, which
+disables SQLite's double-quoted string literal compatibility mode when that
+adapter is loaded. All configured environments use PostgreSQL and the
+Gemfile does not include sqlite3; no SQLite runtime validation is intended.
+
+An isolated MemoryStore regression spec checks invalid lifetimes and
+normal expiration behavior without accessing or clearing Redis.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
