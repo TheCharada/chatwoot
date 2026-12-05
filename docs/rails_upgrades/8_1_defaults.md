@@ -16,11 +16,22 @@ independently. Preserve all filtering rules, including the existing
 request filter. No schema, credential, serialization or queue format changes
 are intended. Revert these two settings to undo this stage.
 
+## Stage 2: Rails 7.1 loading and diagnostics
+
+Disable adding application autoload paths to Ruby's `$LOAD_PATH` (Zeitwerk
+continues to manage constants). Enable SQLCommenter formatting for query tags
+without enabling query tagging itself. Adopt Rails' 100 MiB local log size
+setting for the default logger; the explicitly configured development logger
+continues to respect `LOG_SIZE` and is not changed. Production logging remains
+unchanged. Validate boot, Rake tasks, worker startup and the CE suite.
+
+The parameter-filter spec was moved to `spec/config/active_support/parameter_filter_spec.rb`
+to match its described class and the RuboCop path rule; no filtering behavior changed.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 loading and diagnostics | Autoload paths, query log tags, local log size | Boot all process types; verify requires and logging |
 | 7.1 HTML and headers | HTML5 parser/sanitizer, default response headers | Render mail, messages, Help Center and widget; verify CSP/framing |
 | 7.1 record behavior | Readonly assignment, belongs-to checks, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |

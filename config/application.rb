@@ -43,6 +43,12 @@ module Chatwoot
     config.precompile_filter_parameters = true
     config.action_dispatch.debug_exception_log_level = :error
 
+    # Rails 7.1 loading and diagnostics. Keep Zeitwerk responsible for loading
+    # application constants; explicit requires should use absolute paths.
+    config.add_autoload_paths_to_load_path = false
+    config.active_record.query_log_tags_format = :sqlcommenter
+    config.log_file_size = 100 * 1024 * 1024 if Rails.env.local?
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')
