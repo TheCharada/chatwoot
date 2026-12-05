@@ -50,7 +50,8 @@ class Notification < ApplicationRecord
   enum :notification_type, NOTIFICATION_TYPES
 
   before_create :set_last_activity_at
-  after_create_commit :process_notification_delivery, :dispatch_create_event
+  after_create_commit :dispatch_create_event
+  after_create_commit :process_notification_delivery
   after_destroy_commit :dispatch_destroy_event
   after_update_commit :dispatch_update_event
 

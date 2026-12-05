@@ -70,11 +70,32 @@ secret regeneration logic remain unchanged. Validate widget and webhook
 tokens, explicitly supplied values, API access and pubsub authentication,
 including encrypted webhook secrets with test-only encryption keys.
 
+## Stage 4c: Rails 7.1 transaction callback order
+
+Enable `run_after_transaction_callbacks_in_order_defined`. Preserve known
+application-level ordering dependencies explicitly: load trigger-generated
+conversation identifiers before dispatch, retain assignment activity before
+assignment events, invalidate agent visibility and create notification settings
+before AGENT_ADDED, retain company handling and IP lookup before contact events,
+publish notification creation before delivery, and reindex messages before
+their application callbacks. Where callbacks must precede earlier included
+concerns, use the Rails 7.1 `prepend: true` option for transactional callbacks.
+The grouped conversation-creation callback does not depend on registration
+order for its identifier initialization.
+
+The new spec captures identifiers at dispatch time rather than inspecting a
+mutable conversation object only after all callbacks finish. Test the model,
+listener, API and background job flows with the full CE suite. The global
+default also affects callbacks installed by dependencies; their order must
+be validated in integration tests, especially attachment and search handling.
+Keep the first-saved-instance and before-commit deduplication settings
+unchanged pending separate transaction tests.
+
 ## Subsequent stages
 
 | Group | Settings / behavior | Acceptance criteria |
 | --- | --- | --- |
-| 7.1 record behavior | Association integrity audit, commit callbacks, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 record behavior | Association integrity audit, commit instance selection, before-commit deduplication, default column serializer | Model/request/job regressions; audit persisted serialized columns |
 | 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
 | 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
 | 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |

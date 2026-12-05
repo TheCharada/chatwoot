@@ -138,10 +138,10 @@ class Message < ApplicationRecord
   has_one :csat_survey_response, dependent: :destroy_async
   has_many :notifications, as: :primary_actor, dependent: :destroy_async
 
-  after_create_commit :execute_after_create_commit_callbacks
+  after_create_commit :execute_after_create_commit_callbacks, prepend: true
 
-  after_update_commit :dispatch_update_event
-  after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
+  after_update_commit :dispatch_update_event, prepend: true
+  after_commit :reindex_for_search, if: :should_index?, on: [:create, :update], prepend: true
 
   def channel_token
     @token ||= inbox.channel.try(:page_access_token)
