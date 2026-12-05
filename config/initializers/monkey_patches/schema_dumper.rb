@@ -5,10 +5,12 @@
 # Once the feature stabilizes, we can remove the tables/extension from the ignore list
 # Ensure you write appropriate migrations when you do that.
 
+require 'active_record/connection_adapters/postgresql_adapter'
+
 module ActiveRecord
   module ConnectionAdapters
     module PostgreSQL
-      class SchemaDumper < ConnectionAdapters::SchemaDumper
+      class SchemaDumper
         cattr_accessor :ignore_extentions, default: []
 
         private
