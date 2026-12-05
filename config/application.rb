@@ -37,6 +37,12 @@ module Chatwoot
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.0
+
+    # Rails 7.1 defaults: enable parameter-filter compilation independently
+    # of persisted formats, encryption and transaction behavior.
+    config.precompile_filter_parameters = true
+    config.action_dispatch.debug_exception_log_level = :error
+
     config.rails_i18n.enabled_modules = [:pluralization]
 
     config.eager_load_paths << Rails.root.join('lib')

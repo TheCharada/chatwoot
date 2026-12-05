@@ -1,0 +1,50 @@
+# Rails 8.1.4.1: framework defaults migration
+
+The framework version checkpoint is complete at `da307b8`: CE specs, lint,
+dependency audit and AMD64/ARM64 builds passed; local functional smoke checks
+passed. The application deliberately still loads Rails 7.0 defaults.
+
+The actual defaults below are based on
+[Rails 8.1.4.1 application configuration](https://github.com/rails/rails/blob/v8.1.4.1/railties/lib/rails/application/configuration.rb),
+rather than assuming that every historical default still exists.
+
+## Stage 1: Rails 7.1 logging
+
+Enable parameter-filter precompilation and debug exception log level `:error`
+independently. Preserve all filtering rules, including the existing
+`website_token` exception. Add regression tests using the actual application
+request filter. No schema, credential, serialization or queue format changes
+are intended. Revert these two settings to undo this stage.
+
+## Subsequent stages
+
+| Group | Settings / behavior | Acceptance criteria |
+| --- | --- | --- |
+| 7.1 loading and diagnostics | Autoload paths, query log tags, local log size | Boot all process types; verify requires and logging |
+| 7.1 HTML and headers | HTML5 parser/sanitizer, default response headers | Render mail, messages, Help Center and widget; verify CSP/framing |
+| 7.1 record behavior | Readonly assignment, belongs-to checks, commit callbacks, secure token timing, default column serializer | Model/request/job regressions; audit persisted serialized columns |
+| 7.1 persisted formats | Encryption digest and legacy SHA-1 support, cache format, message serializer/metadata, Active Record marshalling | Rehearse old-reader/new-writer and new-reader/old-writer compatibility on isolated data |
+| 7.2 | PostgreSQL dates, migration timestamp validation, WebP handling, YJIT | Fresh DB and existing DB, reporting, image variants, runtime resource usage |
+| 8.0 | Strict freshness, regexp timeout | Conditional HTTP requests; representative regex workloads |
+| 8.1 | JSON escaping, relative redirects, finder ordering, render tracking, hidden field autocomplete, environment-specific YJIT | API and browser regression tests; production-like boot |
+
+These groups are not yet enabled by this document. Audit each setting against
+existing overrides before applying it. Retain the existing job adapter and
+check transaction timing separately; Rails 8.1 no longer provides the old
+application-level enqueue-after-commit setting.
+
+## Baseline and deployment constraints
+
+Run the existing read-only preflight with
+`EXPECTED_RAILS_VERSION=8.1.4.1 EXPECTED_CONFIG_DEFAULTS=7.0 bundle exec rails runner script/rails_upgrade/preflight.rb`
+against an appropriate isolated database or replica. Use the installation's
+existing encryption keys for persisted-data checks; temporary keys are for
+fresh test fixtures only. Verify configured storage services separately.
+
+Do not change persisted formats merely to remove compatibility settings.
+Inventory data and validate mixed-version readers before changing writers;
+rollback may require retaining the old write format or restoring data.
+Keep the main version checkpoint independently deployable. Advance
+`config.load_defaults` only after the corresponding settings have been
+reviewed and validated. The local CE smoke test and CI do not establish
+compatibility with every existing production database or external integration.
